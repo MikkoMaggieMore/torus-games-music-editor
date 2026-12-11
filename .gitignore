@@ -1,0 +1,7 @@
+node_modules
+dist
+*.gba
+*.GBA
+*.sav
+*.bin
+.DS_Store
