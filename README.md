@@ -1,3 +1,9 @@
+# Notice from MikkoMaggieMore
+
+As of now, this project is 100% vibe-coded. If you are a fellow meat creature and hate this fact, please consider opening pull requests. The UI and UX could use some touchups for example.
+
+Some logic of this project is based on [BLiNXthetimesweeperGOD/torus-XM-ripper](https://github.com/BLiNXthetimesweeperGOD/torus-XM-ripper/) (really cool project by the way)
+
 # Torus Games Music Editor
 
 A browser-based editor for the music and sound samples in Game Boy Advance games
