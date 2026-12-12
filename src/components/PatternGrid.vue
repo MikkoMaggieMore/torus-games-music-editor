@@ -46,7 +46,25 @@ const rows = computed(() => {
   return out
 })
 
-let clipboard: Cell | null = null
+/**
+ * Clipboard holds only the column the cursor was in when copying, like
+ * OpenMPT: the note column, the sample column, or the effect + parameter.
+ */
+let clipboard: Partial<Cell> | null = null
+
+/** The part of a cell that belongs to the column under the cursor. */
+function columnOf(cell: Cell, field: number): Partial<Cell> {
+  if (field === 0) return { note: cell.note }
+  if (field <= 2) return { sample: cell.sample }
+  return { effect: cell.effect, param: cell.param }
+}
+
+/** An empty value for the column under the cursor. */
+function clearedColumn(field: number): Partial<Cell> {
+  if (field === 0) return { note: 0 }
+  if (field <= 2) return { sample: 0 }
+  return { effect: 0, param: 0 }
+}
 
 function update(row: number, ch: number, change: Partial<Cell>) {
   const si = props.songIndex
@@ -111,10 +129,10 @@ function onKey(e: KeyboardEvent) {
   let handled = true
 
   if (ctrl && key.toLowerCase() === 'c') {
-    clipboard = { ...cell }
+    clipboard = columnOf(cell, c.field)
   } else if (ctrl && key.toLowerCase() === 'x') {
-    clipboard = { ...cell }
-    update(c.row, c.ch, { note: 0, sample: 0, effect: 0, param: 0 })
+    clipboard = columnOf(cell, c.field)
+    update(c.row, c.ch, clearedColumn(c.field))
   } else if (ctrl && key.toLowerCase() === 'v') {
     if (clipboard) {
       update(c.row, c.ch, clipboard)

@@ -405,7 +405,7 @@ onBeforeUnmount(stopPlayback)
         <dt>Arrows, PgUp/PgDn, Tab</dt>
         <dd>move</dd>
         <dt>Ctrl+C / X / V</dt>
-        <dd>copy / cut / paste a cell</dd>
+        <dd>copy / cut / paste the selected column only (note, sample or effect)</dd>
         <dt>Ctrl+Z / Ctrl+Y</dt>
         <dd>undo / redo</dd>
       </dl>
