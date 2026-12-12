@@ -6,12 +6,14 @@ import { EFFECTS, hex, MAX_NOTE, noteName } from '../lib/notes'
 import { noteRate, renderSong, type RowMark } from '../lib/player'
 import { playbackTime, playRender, playSample, stop } from '../lib/audio'
 import { encodeWav16Stereo, download } from '../lib/wav'
+import { toRect, transposeRect, type Selection } from '../lib/selection'
 import { edit, file, musc, rev, say } from '../store'
 
 const songIndex = ref(0)
 const orderIndex = ref(0)
 const patternIndex = ref(0)
 const cursor = ref<Cursor>({ row: 0, ch: 0, field: 0 })
+const selection = ref<Selection | null>(null)
 const octave = ref(3)
 const currentSample = ref(0)
 const step = ref(1)
@@ -139,6 +141,13 @@ function clearPattern() {
 function transpose(semis: number) {
   const si = songIndex.value
   const pi = patternIndex.value
+  const sel = selection.value
+  if (sel) {
+    // A block selection takes priority: transpose only the notes inside it.
+    const r = toRect(sel)
+    edit(mm => transposeRect(mm.songs[si].patterns[pi], mm.songs[si].channels, r, semis, MAX_NOTE))
+    return
+  }
   const ch = transposeAll.value ? -1 : cursor.value.ch
   edit(mm => {
     const ss = mm.songs[si]
@@ -315,16 +324,19 @@ onBeforeUnmount(stopPlayback)
         <button @click="clearPattern">Clear</button>
         <button :disabled="song.patterns.length <= 1" @click="deletePattern">Delete</button>
         <span class="sep" />
-        <span>Transpose</span>
+        <span :title="selection ? 'Applies to the selected block' : 'Applies to the cursor\'s channel (or all channels)'">
+          Transpose{{ selection ? ' selection' : '' }}
+        </span>
         <button @click="transpose(-12)">-12</button>
         <button @click="transpose(-1)">-1</button>
         <button @click="transpose(1)">+1</button>
         <button @click="transpose(12)">+12</button>
-        <label class="check"><input v-model="transposeAll" type="checkbox" /> all channels</label>
+        <label v-if="!selection" class="check"><input v-model="transposeAll" type="checkbox" /> all channels</label>
       </div>
       <div v-if="errors.length" class="status error">{{ errors.join(' ') }}</div>
       <PatternGrid
         v-model:cursor="cursor"
+        v-model:selection="selection"
         :song-index="songIndex"
         :pattern-index="patternIndex"
         :octave="octave"
@@ -399,13 +411,21 @@ onBeforeUnmount(stopPlayback)
         <dt>0–9, A–F</dt>
         <dd>type hex in sample / effect columns</dd>
         <dt>Del / Backspace</dt>
-        <dd>clear the field</dd>
+        <dd>clear the field, or the whole selection</dd>
         <dt>+ / −</dt>
         <dd>octave up / down</dd>
         <dt>Arrows, PgUp/PgDn, Tab</dt>
         <dd>move</dd>
+        <dt>Drag, Shift+click</dt>
+        <dd>select a block (any notes, samples and effects, across rows and channels)</dd>
+        <dt>Shift+arrows, PgUp/PgDn</dt>
+        <dd>extend the selection</dd>
+        <dt>Ctrl+A</dt>
+        <dd>select the channel; press again for the whole pattern</dd>
+        <dt>Esc</dt>
+        <dd>clear the selection</dd>
         <dt>Ctrl+C / X / V</dt>
-        <dd>copy / cut / paste the selected column only (note, sample or effect)</dd>
+        <dd>copy / cut / paste the selection (or just the column under the cursor). Paste goes at the cursor's row and channel; notes stay in note columns, effects in effect columns</dd>
         <dt>Ctrl+Z / Ctrl+Y</dt>
         <dd>undo / redo</dd>
       </dl>

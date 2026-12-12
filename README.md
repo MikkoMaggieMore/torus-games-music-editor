@@ -58,8 +58,15 @@ The site is written to `dist/`. Browsers do not run module scripts from
    - in the note column, the computer keyboard is a piano: `Z S X D C V…` is
      the lower octave and `Q 2 W 3 E R…` the upper one. `+`/`-` change octave.
    - in the sample and effect columns, type hex digits.
-   - `Delete` clears, arrows/PgUp/PgDn/Tab move, `Ctrl+C/X/V` copy/cut/paste a
-     cell, `Ctrl+Z`/`Ctrl+Y` undo/redo.
+   - `Delete` clears, arrows/PgUp/PgDn/Tab move, `Ctrl+Z`/`Ctrl+Y` undo/redo.
+   - select a block OpenMPT-style by dragging with the mouse, Shift+clicking,
+     or Shift+arrows. A block can cover any mix of note, sample and effect
+     columns across rows and channels. `Ctrl+A` selects the channel (press
+     again for the whole pattern), `Esc` clears the selection.
+   - `Ctrl+C/X/V` copy/cut/paste the selection (or just the column under the
+     cursor). Paste puts the block at the cursor's row and channel; notes stay in
+     note columns and effects in effect columns. `Delete` clears the selection,
+     and the Transpose buttons act on it.
    The panel on the right shows the selected cell with plain-language effect
    descriptions, and lets you edit it with drop-downs instead.
 3. Use the **Music samples** tab to listen to or replace samples. Sample numbers
